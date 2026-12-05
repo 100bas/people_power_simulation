@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El poder lo ejerce el pueblo</title>
+<style>
+  :root {
+    --bg: #F7F8F6;
+    --card: #FFFFFF;
+    --ink: #20211F;
+    --ink-soft: #41433F;
+    --muted: #747770;
+    --muted-soft: #969991;
+    --line: #E8EAE5;
+    --line-strong: #D9DCD5;
+    --accent: #565D52;
+    --good: #43664A;
+    --bad: #8A5149;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px; line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; }
+
+  .wrap { width: min(calc(100% - 64px), 1120px); margin: 0 auto; padding: clamp(28px, 4vw, 48px) 0 56px; }
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(32, 33, 31, .035);
+    border-radius: 18px;
+    padding: clamp(34px, 6vw, 82px);
+    box-shadow: 0 26px 76px rgba(34, 39, 31, .055), 0 2px 8px rgba(34, 39, 31, .025);
+    min-height: 620px;
+  }
+  .progress {
+    display: flex; justify-content: flex-end; align-items: center;
+    margin-bottom: clamp(26px, 4vw, 42px); min-height: 14px;
+  }
+  .progress-label {
+    font-size: 10px; letter-spacing: .12em;
+    text-transform: uppercase; color: #777D73; font-weight: 700;
+  }
+  #screen { position: relative; }
+  .chisel { max-width: 930px; margin: 0 auto; }
+
+  /* Bloques breves para leer de un vistazo */
+  .description-block { margin-top: 24px; max-width: 800px; }
+  .block-label, .context-kicker, .decisions-kicker {
+    display: block; font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+    color: #697064; font-weight: 750; margin: 0 0 7px;
+  }
+  .description-text { margin: 0; max-width: 760px; color: var(--ink-soft); font-size: 16px; line-height: 1.6; }
+  .context { margin-top: 28px; padding: 21px 24px; background: #F5F7F3; border: 0; border-radius: 12px; }
+  .context-title { font-family: var(--serif); font-size: 22px; font-weight: 500; color: var(--ink); margin: 0 0 5px; }
+  .context-body { color: var(--ink-soft); font-size: 14px; line-height: 1.6; margin: 0; max-width: 780px; }
+  .decisions { margin-top: 28px; }
+  .decisions-title { font-family: var(--serif); font-size: 23px; line-height: 1.25; font-weight: 500; margin: 0 0 13px; color: var(--ink); }
+  .resolution-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+  .resolution-card { min-width: 0; padding: 21px 22px; border-radius: 11px; background: #F8F9F7; border: 0; }
+  .resolution-card.positive { background: #F1F6F0; }
+  .resolution-card.negative { background: #F8F2F0; }
+  .resolution-label { display: block; font-size: 10px; letter-spacing: .11em; text-transform: uppercase; font-weight: 750; margin: 0 0 8px; color: #4F6D4D; }
+  .resolution-card.negative .resolution-label { color: #89564D; }
+  .resolution-title { font-family: var(--serif); font-size: 20px; line-height: 1.28; font-weight: 500; color: var(--ink); margin: 0 0 7px; }
+  .resolution-card p { color: var(--ink-soft); font-size: 13px; line-height: 1.58; margin: 0 0 7px; }
+  .resolution-card p:last-child { margin-bottom: 0; }
+  .resolution-note { color: #666B63 !important; font-size: 12px !important; }
+  .history-note { margin: 12px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+
+  /* Aparición del contenido */
+  .chisel { animation: chisel-in .95s cubic-bezier(.2,.8,.25,1) both; }
+  @keyframes chisel-in {
+    from { opacity: 0; clip-path: inset(0 100% 0 0); filter: blur(1.5px); transform: translateY(2px); }
+    to   { opacity: 1; clip-path: inset(0 0 0 0); filter: blur(0); transform: translateY(0); }
+  }
+  .engraved {
+    color: var(--ink);
+    text-shadow: 0 1px 0 rgba(255,255,255,.95), 0 -1px 1px rgba(30,32,28,.08);
+  }
+  .inscription {
+    font-family: var(--serif); font-weight: 500;
+    font-size: clamp(36px, 6.4vw, 60px);
+    line-height: 1.12; letter-spacing: -.025em;
+    margin: 0 0 20px;
+  }
+  .inscription-sub {
+    font-family: var(--serif); font-size: clamp(21px, 3vw, 29px);
+    line-height: 1.35; color: var(--ink-soft); margin: 0 0 26px;
+    text-shadow: 0 1px 0 rgba(255,255,255,.9), 0 -1px 1px rgba(30,32,28,.06);
+  }
+  .eyebrow {
+    font-size: 10px; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--muted); font-weight: 650; margin: 0 0 15px;
+  }
+  .lede { font-size: 17px; line-height: 1.7; color: var(--ink-soft); margin: 0 0 8px; max-width: 650px; }
+  .lede-sm { font-size: 15px; line-height: 1.65; color: var(--muted); margin: 0 0 8px; }
+
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 12px 21px; border: 1px solid transparent;
+    background: #F2F3F0; color: var(--ink); border-radius: 4px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+  }
+  .btn:hover { background: #E9EBE6; transform: translateY(-1px); box-shadow: none; }
+  .btn-primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+  .btn-primary:hover { background: #3A3C38; border-color: #3A3C38; }
+  .btn-ghost { background: transparent; color: var(--muted); padding-left: 8px; padding-right: 8px; }
+  .btn-ghost:hover { background: transparent; color: var(--ink); text-decoration: underline; }
+  .btn:focus-visible { outline: 2px solid #7C8477; outline-offset: 3px; }
+
+  .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 20px; }
+  .options-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin-top: 17px; }
+  .option {
+    text-align: left; padding: 21px 22px; background: #F5F7F4;
+    border: 0; border-radius: 10px; cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+    display: flex; flex-direction: column; min-height: 100%;
+  }
+  .option:hover { background: #ECEFE9; transform: translateY(-2px); }
+  .option.selected { background: #E9EEE6; }
+  .option-kicker { font-size: 10px; letter-spacing: .11em; text-transform: uppercase; color: #73796F; font-weight: 700; margin-bottom: 8px; }
+  .option-title { font-family: var(--serif); font-size: 21px; font-weight: 500; line-height: 1.25; color: var(--ink); margin: 0 0 7px; }
+  .option-body { font-size: 13px; line-height: 1.5; color: var(--ink-soft); margin: 0; }
+  .option-foot { font-size: 11px; color: var(--muted); margin-top: 11px; }
+
+  .proscons { margin: 12px 0 0; display: grid; gap: 8px; }
+  .proscons p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
+  .proscons strong { display: inline-block; font-size: 9px; letter-spacing: .09em; text-transform: uppercase; margin-right: 5px; font-weight: 750; }
+  .proscons .pro strong { color: var(--good); }
+  .proscons .con strong { color: var(--bad); }
+
+  .results { display: grid; gap: 17px; margin-top: 24px; }
+  .result-row { display: grid; grid-template-columns: 1fr 54px; gap: 10px; align-items: center; }
+  .result-label { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-soft); margin-bottom: 2px; }
+  .result-bar { height: 5px; background: #E9EBE6; border-radius: 5px; overflow: hidden; }
+  .result-bar span { display: block; height: 100%; background: #5D6558; border-radius: 5px; width: 0; transition: width .9s cubic-bezier(.2,.8,.25,1); }
+  .result-bar.alt span { background: #AEB4A9; }
+  .result-pct { font-size: 14px; font-weight: 650; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+
+  .winner { margin-top: 24px; padding: 17px 20px; background: #F5F7F4; border: 0; border-radius: 10px; }
+  .winner-kicker { font-size: 10px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 0 0 8px; }
+  .winner-title { font-family: var(--serif); font-size: 24px; font-weight: 500; color: var(--ink); margin: 0 0 8px; }
+  .winner p { color: var(--ink-soft); font-size: 14px; line-height: 1.65; margin: 0; }
+
+  .vote { margin-top: 24px; padding: 24px; background: #F5F7F4; border: 0; border-radius: 11px; }
+  .vote h3 { font-family: var(--serif); font-size: 25px; font-weight: 500; color: var(--ink); margin: 0 0 8px; }
+  .vote p { color: var(--muted); font-size: 15px; margin: 0 0 20px; }
+  .vote-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vote-actions .btn { padding: 14px 20px; }
+
+  .outcome { margin-top: 24px; padding: 19px 21px; border: 0; border-radius: 11px; }
+  .outcome.approved { background: #F1F6F0; }
+  .outcome.rejected { background: #F8F2F0; }
+  .outcome-kicker { font-size: 10px; letter-spacing: .13em; text-transform: uppercase; font-weight: 700; margin: 0 0 8px; }
+  .outcome.approved .outcome-kicker { color: var(--good); }
+  .outcome.rejected .outcome-kicker { color: var(--bad); }
+  .outcome h3 { font-family: var(--serif); font-size: 28px; font-weight: 500; color: var(--ink); margin: 0 0 12px; }
+  .outcome p { font-size: 15px; line-height: 1.7; color: var(--ink-soft); margin: 0 0 10px; }
+  .outcome p:last-child { margin-bottom: 0; }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 14px 0 0; font-style: italic; }
+
+  .doc-foot { width: min(calc(100% - 64px), 1120px); margin: 15px auto 30px; font-size: 12px; color: var(--muted); }
+  .doc-foot details { width: 100%; }
+  .doc-foot summary { cursor: pointer; display: inline-block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .doc-foot ul { margin: 12px 0 0; padding-left: 18px; }
+  .doc-foot li { margin-bottom: 7px; line-height: 1.6; }
+
+  .final { text-align: center; padding: 42px 0 24px; }
+  .final .inscription { margin-bottom: 16px; }
+  .final-sub {
+    font-family: var(--serif); font-size: 21px; font-style: italic;
+    color: var(--muted); margin: 0 0 36px;
+    opacity: 0; transform: translateY(8px);
+    animation: final-line-in .85s 1.2s ease-out forwards;
+  }
+  @keyframes final-line-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 760px) {
+    .wrap, .doc-foot { width: min(calc(100% - 32px), 1120px); }
+    .options-grid, .options-grid-3, .resolution-grid { grid-template-columns: 1fr; }
+    .vote-actions { grid-template-columns: 1fr; }
+    .card { padding: 30px 24px; min-height: auto; border-radius: 14px; }
+    .context { padding: 19px 18px; }
+    .resolution-card { padding: 19px; }
+    .result-row { grid-template-columns: 1fr 48px; }
+    .doc-foot { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+    .final-sub { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="card">
+    <div class="progress">
+      <span class="progress-label" id="progress-label">Introducción</span>
+    </div>
+    <section id="screen"></section>
+  </main>
+</div>
+
+<div class="doc-foot">
+  <details>
+    <summary>Fuentes históricas</summary>
+    <ul>
+      <li><a href="https://www.cepc.gob.es/sites/default/files/2024-12/40651redc-13211bilbao-ubillos.html" target="_blank" rel="noopener">Centro de Estudios Políticos y Constitucionales</a>: análisis jurídico de la Ley de Responsabilidades Políticas de 1939 y del aparato represivo franquista.</li>
+      <li><a href="https://www.pap.hacienda.gob.es/sitios/150aniversario/Documents/150A%C3%91OSIGAEOKACC2.pdf" target="_blank" rel="noopener">Ministerio de Hacienda · Historia de la Intervención General de la Administración del Estado</a>: objetivos, resultados y costes del Plan de Estabilización de 1959.</li>
+      <li><a href="https://www.nationalarchives.gov.uk/explore-the-collection/stories/the-foundation-of-the-nhs/" target="_blank" rel="noopener">The National Archives</a> y <a href="https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/coll-9-health1/health-01/" target="_blank" rel="noopener">Parlamento británico</a>: creación y puesta en marcha del NHS en 1948.</li>
+      <li><a href="https://hansard.parliament.uk/Commons/1946-06-27/debates/4e76b33a-d07e-4237-bc1d-511c6bd213ce/BreadAndFlourRationing%28GovernmentDecision%29" target="_blank" rel="noopener">Hansard · Cámara de los Comunes</a>: decisión de introducir el racionamiento del pan y la harina en julio de 1946. El racionamiento terminó el 25 de julio de 1948.</li>
+      <li>Los porcentajes del tercer modelo son simulados. La democracia participativa con evaluación técnica es un ejercicio teórico, no la descripción de un sistema vigente.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(() => {
+  const screenEl = document.getElementById('screen');
+  const progressLabel = document.getElementById('progress-label');
+
+  const ideas = {
+    housing: {
+      title: 'Vivienda asequible',
+      scope: 'Estado y comunidades',
+      intro: 'Facilitar el acceso a una vivienda sin expulsar a los vecinos.',
+      laws: [
+        {
+          title: 'Más vivienda pública',
+          text: 'Construir y recuperar viviendas para alquiler asequible.',
+          pro: 'Aumenta la oferta pública y da estabilidad a largo plazo.',
+          con: 'Exige inversión elevada y tarda años en dar resultados.'
+        },
+        {
+          title: 'Incentivos al alquiler asequible',
+          text: 'Ofrecer garantías y ventajas a quien alquile por debajo del precio de referencia.',
+          pro: 'Puede movilizar viviendas existentes con más rapidez.',
+          con: 'Tiene un coste público y no garantiza que aumente la oferta.'
+        },
+        {
+          title: 'Límites en zonas tensionadas',
+          text: 'Limitar las subidas de alquiler en zonas con precios desorbitados.',
+          pro: 'Protege a inquilinos frente a subidas bruscas.',
+          con: 'Puede reducir la oferta si no se acompaña de nuevas viviendas.'
+        }
+      ],
+      optionVotes: [440, 310, 250],
+      referendum: [520, 480],
+      revised: [
+        { title: 'Construcción por fases', text: 'Priorizar suelo público disponible y publicar objetivos anuales de vivienda.' },
+        { title: 'Garantía al alquiler con revisión', text: 'Asegurar el cobro a propietarios a cambio de contratos asequibles y duraderos.' },
+        { title: 'Límites temporales y más oferta', text: 'Aplicar límites durante un periodo definido mientras se amplía la vivienda disponible.' }
+      ],
+      revisedVotes: [[540, 460], [470, 530], [500, 500]]
+    },
+    healthcare: {
+      title: 'Sanidad sin largas esperas',
+      scope: 'Comunidades y Estado',
+      intro: 'Reducir las listas de espera sin empeorar la atención.',
+      laws: [
+        {
+          title: 'Más personal sanitario',
+          text: 'Ampliar plantillas y estabilizar contratos en los servicios con más demora.',
+          pro: 'Aumenta la capacidad de atención de forma duradera.',
+          con: 'Cuesta dinero y no siempre hay profesionales disponibles.'
+        },
+        {
+          title: 'Más actividad por las tardes',
+          text: 'Abrir quirófanos y consultas en horario ampliado con equipos voluntarios.',
+          pro: 'Puede reducir esperas en menos tiempo.',
+          con: 'Aumenta costes y puede sobrecargar al personal.'
+        },
+        {
+          title: 'Lista de espera transparente',
+          text: 'Publicar tiempos reales y ordenar las citas por necesidad clínica.',
+          pro: 'Da prioridad a los casos urgentes y permite exigir mejoras.',
+          con: 'Aporta transparencia, pero no crea por sí sola más recursos.'
+        }
+      ],
+      optionVotes: [450, 340, 210],
+      referendum: [470, 530],
+      revised: [
+        { title: 'Refuerzo en especialidades críticas', text: 'Concentrar nuevas plazas y contratos en las especialidades con mayor demora.' },
+        { title: 'Plan de tardes con evaluación', text: 'Ampliar horarios durante seis meses y revisar resultados y carga laboral.' },
+        { title: 'Plazos públicos por prioridad', text: 'Fijar objetivos de espera según gravedad y publicar su cumplimiento.' }
+      ],
+      revisedVotes: [[540, 460], [490, 510], [520, 480]]
+    },
+    energy: {
+      title: 'Energía más asequible',
+      scope: 'Estado y Unión Europea',
+      intro: 'Bajar la factura energética y reducir la dependencia exterior.',
+      laws: [
+        {
+          title: 'Ayuda directa a los hogares',
+          text: 'Ampliar temporalmente el bono energético para hogares vulnerables.',
+          pro: 'Alivia la factura de quienes más lo necesitan de inmediato.',
+          con: 'Tiene un coste público y no reduce el consumo estructural.'
+        },
+        {
+          title: 'Rehabilitación energética',
+          text: 'Ayudar a aislar viviendas y sustituir equipos poco eficientes.',
+          pro: 'Reduce el gasto energético durante muchos años.',
+          con: 'Requiere inversión inicial y las mejoras tardan en llegar.'
+        },
+        {
+          title: 'Renovables y almacenamiento',
+          text: 'Acelerar nuevas instalaciones, redes y sistemas de almacenamiento.',
+          pro: 'Reduce la dependencia de combustibles importados.',
+          con: 'Exige inversión y puede generar conflictos por el uso del territorio.'
+        }
+      ],
+      optionVotes: [260, 450, 290],
+      referendum: [640, 360],
+      revised: [
+        { title: 'Ayuda temporal y focalizada', text: 'Concentrar el bono en hogares vulnerables y revisarlo cada seis meses.' },
+        { title: 'Rehabilitación prioritaria', text: 'Empezar por edificios con peor aislamiento y mayor consumo.' },
+        { title: 'Renovables con almacenamiento', text: 'Vincular nuevas instalaciones a mejoras de red y almacenamiento local.' }
+      ],
+      revisedVotes: [[520, 480], [470, 530], [500, 500]]
+    }
+  };
+
+  const state = {
+    section: 'intro',
+    party: null,
+    idea: null,
+    phase: 'ideas',
+    selectedLaw: null,
+    winnerLaw: null,
+    referendumVote: null,
+    revisionChoice: null,
+    revisionWinner: null,
+    revisionVote: null,
+    revisionRound: 1
+  };
+
+  function setProgress(index) {
+    const labels = ['Inicio', '01 / 03', '02 / 03', '03 / 03', 'Fin'];
+    progressLabel.textContent = labels[index] || 'Recorrido';
+  }
+
+  function render() {
+    setProgress(sectionToIndex(state.section));
+    switch (state.section) {
+      case 'intro': return renderIntro();
+      case 'dict': return renderDict();
+      case 'party': return renderParty();
+      case 'dem': return renderDem();
+      case 'end': return renderEnd();
+    }
+  }
+  function sectionToIndex(s) {
+    return { intro: 0, dict: 1, party: 2, dem: 3, end: 4 }[s] ?? 0;
+  }
+
+  function btn(label, action, variant = 'btn') {
+    return `<button class="${variant}" data-action="${action}">${label}</button>`;
+  }
+
+  // ---------- 1. INTRO ----------
+  function renderIntro() {
+    screenEl.innerHTML = `
+      <div class="chisel">
+        <h1 class="inscription engraved">El poder lo ejerce el pueblo.</h1>
+        <p class="inscription-sub">Pero ¿quién decide y cuánta voz tienes?</p>
+        <div class="actions">
+          ${btn('Empezar el recorrido', 'start', 'btn btn-primary')}
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- 2. DICTADURA ----------
+  function renderDict() {
+    screenEl.innerHTML = `
+      <div class="chisel">
+        <h2 class="inscription engraved">No eliges.</h2>
+        <p class="inscription-sub">El poder decide por ti.</p>
+
+        <section class="context" aria-label="Contexto histórico">
+          <span class="context-kicker">Caso real</span>
+          <h3 class="context-title">España · 1939–1975</h3>
+          <p class="context-body">Franco concentró el poder. No había elecciones libres ni posibilidad de alternancia.</p>
+        </section>
+
+        <section class="decisions" aria-label="Decisiones del gobierno">
+          <span class="decisions-kicker">Dos decisiones del mismo régimen</span>
+          <div class="resolution-grid">
+            <article class="resolution-card positive">
+              <span class="resolution-label">Efecto favorable</span>
+              <h4 class="resolution-title">Plan de Estabilización · 1959</h4>
+              <p>Abrió la economía y ayudó a frenar la inflación. Después llegó una etapa de fuerte crecimiento.</p>
+              <p class="resolution-note"><strong>Coste inicial:</strong> paro y pérdida de ingresos para parte de los trabajadores.</p>
+            </article>
+            <article class="resolution-card negative">
+              <span class="resolution-label">Efecto represivo</span>
+              <h4 class="resolution-title">Ley de Responsabilidades · 1939</h4>
+              <p>Permitió castigar la actividad política contraria al régimen, incluso de forma retroactiva.</p>
+              <p class="resolution-note"><strong>Consecuencia:</strong> sanciones, destierros e inhabilitaciones.</p>
+            </article>
+          </div>
+        </section>
+
+        <div class="actions">
+          ${btn('Continuar', 'to-party', 'btn btn-primary')}
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- 3. PARTIDOS ----------
+  function renderParty() {
+    if (state.party) {
+      const chosenName = state.party === 'labour' ? 'Partido Laborista' : 'Partido Conservador';
+      screenEl.innerHTML = `
+        <div class="chisel">
+            <h2 class="inscription engraved">Eliges entre partidos.</h2>
+          <p class="inscription-sub">Delegas el rumbo. No cada medida.</p>
+
+          <section class="context" aria-label="Contexto histórico">
+            <span class="context-kicker">Caso real · tu elección: ${chosenName}</span>
+            <h3 class="context-title">Reino Unido · 1945</h3>
+            <p class="context-body">Ganó el Partido Laborista de Clement Attlee. La elección que acabas de hacer sirve para explorar los programas; no altera el resultado histórico.</p>
+          </section>
+
+          <section class="decisions" aria-label="Decisiones del gobierno">
+            <span class="decisions-kicker">Dos decisiones del gobierno ganador</span>
+            <div class="resolution-grid">
+              <article class="resolution-card positive">
+                <span class="resolution-label">Avance social</span>
+                <h4 class="resolution-title">Nace el NHS · 1948</h4>
+                <p>Se crea un servicio nacional de salud, financiado públicamente y gratuito en el momento de uso.</p>
+              </article>
+              <article class="resolution-card negative">
+                <span class="resolution-label">Coste cotidiano</span>
+                <h4 class="resolution-title">Racionamiento del pan · 1946–48</h4>
+                <p>Para repartir la escasez, el gobierno limitó cuánto pan podía comprar cada persona.</p>
+              </article>
+            </div>
+          </section>
+
+          <div class="actions">
+            ${btn('Siguiente modelo', 'to-dem', 'btn btn-primary')}
+            ${btn('Cambiar mi voto', 'reset-party', 'btn btn-ghost')}
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    screenEl.innerHTML = `
+      <div class="chisel">
+        <h2 class="inscription engraved">Eliges entre partidos.</h2>
+        <p class="inscription-sub">Delegas el rumbo. No cada medida.</p>
+        <p class="lede-sm" style="margin-top:24px;">Reino Unido · 1945. Elige un programa.</p>
+        <div class="options-grid">
+          <button class="option" data-action="vote-labour">
+            <span class="option-kicker">Laboristas</span>
+            <span class="option-title">Let Us Face the Future</span>
+            <span class="option-body">Sanidad pública, seguridad social y nacionalizaciones.</span>
+            <span class="option-foot">Clement Attlee</span>
+          </button>
+          <button class="option" data-action="vote-conservative">
+            <span class="option-kicker">Conservadores</span>
+            <span class="option-title">Mr. Churchill’s Declaration</span>
+            <span class="option-body">Reconstrucción, pleno empleo y vivienda.</span>
+            <span class="option-foot">Winston Churchill</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- 4. DEMOCRACIA PARTICIPATIVA ----------
+  function renderDem() {
+    const idea = state.idea ? ideas[state.idea] : null;
+    let html = `
+      <div class="chisel">
+        <h2 class="inscription engraved">Puedes proponer.</h2>
+        <p class="inscription-sub">El panel estudia. La gente elige.</p>
+    `;
+
+    if (!idea) {
+      html += `
+        <p class="lede-sm" style="margin-top:24px;">Elige qué quieres mejorar.</p>
+        <div class="options-grid-3">
+          ${Object.entries(ideas).map(([key, it]) => `
+            <button class="option" data-action="idea-${key}">
+              <span class="option-kicker">${it.scope}</span>
+              <span class="option-title">${it.title}</span>
+              <span class="option-body">${it.intro}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>`;
+      screenEl.innerHTML = html;
+      return;
+    }
+
+    html += `
+      <div class="context proposal-context">
+        <span class="context-kicker">Propuesta ciudadana</span>
+        <h3 class="context-title">${idea.title}</h3>
+      </div>
+    `;
+
+    if (state.phase === 'laws') html += renderLaws(idea);
+    else if (state.phase === 'lawResults') html += renderLawResults(idea);
+    else if (state.phase === 'referendum') html += renderReferendum(idea);
+    else if (state.phase === 'refResults') html += renderRefResults(idea);
+    else if (state.phase === 'approved') html += renderApproved(idea);
+    else if (state.phase === 'rejected') html += renderRejected(idea);
+    else if (state.phase === 'revision') html += renderRevision(idea);
+    else if (state.phase === 'revisionRef') html += renderRevisionRef(idea);
+    else if (state.phase === 'revisionResult') html += renderRevisionResult(idea);
+
+    html += '</div>';
+    screenEl.innerHTML = html;
+  }
+
+  function renderLaws(idea) {
+    return `
+      <p class="lede-sm" style="margin-top:20px;">Tres formas de convertirla en ley.</p>
+      <div class="options-grid-3">
+        ${idea.laws.map((law, i) => `
+          <article class="option">
+            <span class="option-kicker">Opción ${String.fromCharCode(65 + i)}</span>
+            <h3 class="option-title">${law.title}</h3>
+            <p class="option-body">${law.text}</p>
+            <div class="proscons">
+              <p class="pro"><strong>A favor</strong>${law.pro}</p>
+              <p class="con"><strong>En contra</strong>${law.con}</p>
+            </div>
+            <div style="margin-top:15px;">
+              ${btn('Elegir', `vote-law-${i}`, 'btn btn-primary')}
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function calcVote(base, extraIndex) {
+    const v = base.slice();
+    v[extraIndex] += 1;
+    const total = v.reduce((a, b) => a + b, 0);
+    return v.map(x => ({ votes: x, pct: (x / total) * 100 }));
+  }
+
+  function renderLawResults(idea) {
+    const results = calcVote(idea.optionVotes, state.selectedLaw);
+    const winner = results.reduce((best, cur, i, arr) => cur.votes > arr[best].votes ? i : best, 0);
+    state.winnerLaw = winner;
+    return `
+      <p class="lede-sm" style="margin-top:20px;">Reparto de votos · 1.000 simulados + el tuyo</p>
+      <div class="results">
+        ${results.map((r, i) => `
+          <div class="result-row">
+            <div class="result-label"><span>${idea.laws[i].title}</span><span class="result-pct">${r.pct.toFixed(1)}%</span></div>
+            <div class="result-bar ${i === winner ? '' : 'alt'}"><span data-pct="${r.pct}"></span></div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="winner">
+        <p class="winner-kicker">Pasa a votación final</p>
+        <p class="winner-title">${idea.laws[winner].title}</p>
+      </div>
+      <div class="actions">${btn('Votar la ley', 'to-referendum', 'btn btn-primary')}</div>
+    `;
+  }
+
+  function renderReferendum(idea) {
+    const law = idea.laws[state.winnerLaw];
+    return `
+      <div class="vote">
+        <span class="context-kicker">Votación final</span>
+        <h3>${law.title}</h3>
+        <p>${law.text}</p>
+        <div class="vote-actions">
+          ${btn('Sí', 'vote-yes', 'btn btn-primary')}
+          ${btn('No', 'vote-no', 'btn btn-ghost')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRefResults(idea) {
+    const law = idea.laws[state.winnerLaw];
+    const base = idea.referendum;
+    const idx = state.referendumVote === 'yes' ? 0 : 1;
+    const totals = base.slice();
+    totals[idx] += 1;
+    const total = totals[0] + totals[1];
+    const yes = (totals[0] / total) * 100;
+    const no = (totals[1] / total) * 100;
+    const approved = yes > no;
+
+    const resultsBlock = `
+      <p class="lede-sm">Resultado · 1.000 votos simulados + el tuyo</p>
+      <div class="results">
+        <div class="result-row">
+          <div class="result-label"><span>Sí</span><span class="result-pct">${yes.toFixed(1)}%</span></div>
+          <div class="result-bar"><span data-pct="${yes}"></span></div>
+        </div>
+        <div class="result-row">
+          <div class="result-label"><span>No</span><span class="result-pct">${no.toFixed(1)}%</span></div>
+          <div class="result-bar alt"><span data-pct="${no}"></span></div>
+        </div>
+      </div>
+    `;
+
+    if (approved) {
+      state.phase = 'approved';
+      return resultsBlock + `
+        <div class="outcome approved">
+          <p class="outcome-kicker">Resolución</p>
+          <h3>La ley ha sido aprobada</h3>
+          <p>La ley entra en vigor.</p>
+        </div>
+        <div class="actions">
+          ${btn('Terminar el recorrido', 'finish', 'btn btn-primary')}
+        </div>
+      `;
+    } else {
+      state.phase = 'rejected';
+      return resultsBlock + `
+        <div class="outcome rejected">
+          <p class="outcome-kicker">Resolución</p>
+          <h3>La ley no ha sido aprobada</h3>
+          <p>Se explican las objeciones y se presentan tres versiones revisadas.</p>
+        </div>
+        ${renderRejected(idea)}
+      `;
+    }
+  }
+
+  function renderApproved(idea) {
+    return ''; // ya se renderizó arriba
+  }
+
+  function renderRejected(idea) {
+    return `
+      <p class="lede-sm" style="margin-top:24px;">Nueva propuesta · elige una versión</p>
+      <div class="options-grid-3">
+        ${idea.revised.map((r, i) => `
+          <div class="option">
+            <span class="option-kicker">Versión ${String.fromCharCode(65 + i)}</span>
+            <span class="option-title">${r.title}</span>
+            <span class="option-body">${r.text}</span>
+            <div style="margin-top:16px;">
+              ${btn('Someter a votación', `revision-${i}`, 'btn btn-primary')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderRevision(idea) {
+    return ''; // transición manejada por state
+  }
+
+  function renderRevisionRef(idea) {
+    const rev = idea.revised[state.revisionChoice];
+    return `
+      <p class="context-kicker">Nueva votación</p>
+      <div class="vote">
+        <h3>${rev.title}</h3>
+        <p>${rev.text}</p>
+        <div class="vote-actions">
+          ${btn('Sí', 'revision-yes', 'btn btn-primary')}
+          ${btn('No', 'revision-no', 'btn btn-ghost')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRevisionResult(idea) {
+    const rev = idea.revised[state.revisionChoice];
+    const idx = state.revisionVote === 'yes' ? 0 : 1;
+    const totals = (idea.revisedVotes[state.revisionChoice] || [500, 500]).slice();
+    totals[idx] += 1;
+    const total = totals[0] + totals[1];
+    const yes = (totals[0] / total) * 100;
+    const no = (totals[1] / total) * 100;
+    const approved = yes > no;
+
+    const resultsBlock = `
+      <p class="lede-sm">Resultado · 1.000 votos simulados + el tuyo</p>
+      <div class="results">
+        <div class="result-row">
+          <div class="result-label"><span>Sí</span><span class="result-pct">${yes.toFixed(1)}%</span></div>
+          <div class="result-bar"><span data-pct="${yes}"></span></div>
+        </div>
+        <div class="result-row">
+          <div class="result-label"><span>No</span><span class="result-pct">${no.toFixed(1)}%</span></div>
+          <div class="result-bar alt"><span data-pct="${no}"></span></div>
+        </div>
+      </div>
+    `;
+
+    if (approved) {
+      return resultsBlock + `
+        <div class="outcome approved">
+          <p class="outcome-kicker">Resolución</p>
+          <h3>La ley revisada ha sido aprobada</h3>
+          <p>La nueva versión recibe el apoyo de la mayoría y queda aprobada.</p>
+        </div>
+        <div class="actions">
+          ${btn('Terminar el recorrido', 'finish', 'btn btn-primary')}
+        </div>
+      `;
+    } else {
+      return resultsBlock + `
+        <div class="outcome rejected">
+          <p class="outcome-kicker">Resolución</p>
+          <h3>La propuesta sigue sin mayoría</h3>
+          <p>Se publican los motivos y el panel prepara otra revisión.</p>
+        </div>
+        <div class="actions">
+          ${btn('Abrir otra convocatoria', 'next-revision', 'btn btn-primary')}
+          ${btn('Terminar el recorrido', 'finish', 'btn btn-ghost')}
+        </div>
+      `;
+    }
+  }
+
+  // ---------- 5. FIN ----------
+  function renderEnd() {
+    screenEl.innerHTML = `
+      <div class="chisel final">
+        <h1 class="inscription engraved">El poder lo ejerce el pueblo.</h1>
+        <p class="final-sub">La pregunta es cuándo y cuántas veces.</p>
+        <div class="actions" style="justify-content:center;">
+          ${btn('Volver a empezar', 'restart', 'btn btn-primary')}
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- EVENTOS ----------
+  screenEl.addEventListener('click', (event) => {
+    const target = event.target.closest('[data-action]');
+    if (!target) return;
+    const action = target.dataset.action;
+
+    if (action === 'start') { state.section = 'dict'; render(); }
+    else if (action === 'to-party') { state.section = 'party'; state.party = null; render(); }
+    else if (action === 'vote-labour') { state.party = 'labour'; render(); }
+    else if (action === 'vote-conservative') { state.party = 'conservative'; render(); }
+    else if (action === 'reset-party') { state.party = null; render(); }
+    else if (action === 'to-dem') { resetDemState(); state.section = 'dem'; render(); }
+    else if (action.startsWith('idea-')) {
+      state.idea = action.slice(5);
+      state.phase = 'laws';
+      render();
+    }
+    else if (action.startsWith('vote-law-')) {
+      state.selectedLaw = parseInt(action.slice(9), 10);
+      state.phase = 'lawResults';
+      render();
+    }
+    else if (action === 'to-referendum') { state.phase = 'referendum'; render(); }
+    else if (action === 'vote-yes') { state.referendumVote = 'yes'; state.phase = 'refResults'; render(); }
+    else if (action === 'vote-no') { state.referendumVote = 'no'; state.phase = 'refResults'; render(); }
+    else if (action === 'revision-yes') { state.revisionVote = 'yes'; state.phase = 'revisionResult'; render(); }
+    else if (action === 'revision-no') { state.revisionVote = 'no'; state.phase = 'revisionResult'; render(); }
+    else if (action === 'next-revision') { state.revisionRound += 1; state.phase = 'rejected'; render(); }
+    else if (action.startsWith('revision-')) {
+      state.revisionChoice = parseInt(action.slice(9), 10);
+      state.phase = 'revisionRef';
+      render();
+    }
+    else if (action === 'finish') { state.section = 'end'; render(); }
+    else if (action === 'restart') { resetAll(); render(); }
+
+    // animar barras después de render
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.result-bar span[data-pct]').forEach(el => {
+        el.style.width = el.dataset.pct + '%';
+      });
+    });
+  });
+
+  function resetDemState() {
+    state.idea = null;
+    state.phase = 'ideas';
+    state.selectedLaw = null;
+    state.winnerLaw = null;
+    state.referendumVote = null;
+    state.revisionChoice = null;
+    state.revisionVote = null;
+    state.revisionRound = 1;
+  }
+  function resetAll() {
+    state.section = 'intro';
+    state.party = null;
+    resetDemState();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
